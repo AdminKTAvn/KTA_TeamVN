@@ -7772,7 +7772,7 @@ const OFC = (function(){
   'Về chỗ ngồi':'Back to the seats',
   'Vào văn phòng, tự do trước giờ họp 8:45':'Arriving, free time before the 8:45 meeting',
   'Xem lại cả hành trình':'Replay the whole journey',
-  '📅 Chọn ngày':'📅 Pick a date',
+  '📅 Chọn ngày':'📅 Pick a date','📋 Nhóm Liam':'📋 Liam team',
   'Xem tí YouTube...':'Watching a bit of YouTube...',
   'Yo yo, task xong là chill!':'Yo yo, task is done, time to chill!',
   'Ê, chưa về hả ông?':'Hey, still here, man?',
@@ -7921,7 +7921,7 @@ const OFC = (function(){
       const st=String(r[7]||''), act=/active|winding/i.test(st), na=/not applicable/i.test(st), hold=/hold/i.test(st), pro=/prospective/i.test(st);
       const nm=String(r[2]||'').replace(/\s+/g,' ').trim(), ph=String(r[4]||'').replace(/^\d+\s*/,'');
       [[8,9],[10,11]].forEach((c,ix)=>{ const who=String(r[c[0]]||'').trim(); if(!who||na) return; const w=wfac(r[c[1]]);
-        (by[who]=by[who]||[]).push({no:r[1],name:nm,scale:r[3],ph:ph,k:w.k,f:(act||pro)?w.f:0,urgent:w.urgent,hold:hold,pro:pro,role:ix?'VN2':'VN1'}); });
+        (by[who]=by[who]||[]).push({no:r[1],name:nm,scale:r[3],ph:ph,k:w.k,f:(act||pro)?w.f:0,urgent:w.urgent,hold:hold,pro:pro,role:ix?'VN2':'VN1',note:[[r[12],r[13]],[r[14],r[15]]].map(function(c){ const t=String(c[0]||'').split('|').map(function(x){ return x.trim(); }).filter(Boolean).join(' · '), d=String(c[1]||'').slice(0,10); return (t||d)?(t+(/^\d{4}-\d{2}-\d{2}$/.test(d)?' ('+d.slice(8,10)+'/'+d.slice(5,7)+')':'')):''; }).filter(Boolean).join(' · ')}); });
       if(act||pro){ [[12,13],[14,15]].forEach(c=>{ const d=String(r[c[1]]||'').slice(0,10), ms=(function(a){ return a.find(x=>/\d/.test(x))||a[0]||''; })(String(r[c[0]]||'').split('|').map(x=>x.trim())); if(/^\d{4}-\d{2}-\d{2}$/.test(d) && d>=iso && d<=addDays(iso,6)){ const w=[r[8],r[10]].filter(Boolean).join(', '); dead.push({d:d,p:nm,t:nm+(ms?' · '+ms:''),w:w,sc:r[3]}); } }); }
     });
     dead.sort((a,b)=>a.d<b.d?-1:(a.d>b.d?1:0));
@@ -8198,7 +8198,7 @@ const OFC = (function(){
     Object.keys(st.trips).forEach(k=>{
       const t=Object.assign({},st.trips[k]); t.n--;
       if(t.n<=0){
-        if(t.stage==='go'){ t.stage='stay'; t.n=t.stay; }
+        if(t.stage==='go'){ t.stage='stay'; t.n=t.stay; if(t.kind==='uxcard' && +k===meIdx()){ setTimeout(function(){ try{ openXCard(0); }catch(e){} },350); } }
         else if(t.stage==='stay'){ if(t.kind==='bcsit'||t.kind==='sit'){ return; } t.stage='back'; t.n=etaTicks(t.dest,seatLoc(+k)); }
         else return; // về tới chỗ
       }
@@ -8446,6 +8446,7 @@ Kane:{sk:'#f1c9a3',hs:'neat',hc:'#2b2118',bld:'normal',top:'#6f8fae',tp:'tee'}
   <h2 style="margin:6px 0 8px;font-family:Georgia,serif;font-size:34px;line-height:1.1;color:#14202b">${T('Văn phòng KTA')}</h2>
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:12px">
     <button id="ofc-btn" class="ofc-btn"></button>
+     <button id="ofc-grp" type="button" style="min-height:44px;border-radius:24px;border:2px solid #14202b;background:#fff;padding:0 16px;font:700 13px 'DM Sans',system-ui,sans-serif;color:#14202b;cursor:pointer">${T('📋 Nhóm Liam')}</button>
     <button id="ofc-cal" type="button" style="min-height:44px;border-radius:24px;border:2px solid #14202b;background:#fff;padding:0 16px;font:700 13px 'DM Sans',system-ui,sans-serif;color:#14202b;cursor:pointer">${T('📅 Chọn ngày')}</button>
     <div style="flex:1 1 260px;min-width:0"><input id="ofc-rng" type="range" min="0" max="0" value="0" style="width:100%;margin:0;accent-color:#14202b"><div id="ofc-stars" style="position:relative;height:0;margin:0 0 2px"></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#3a4754"><span id="ofc-d0"></span><span id="ofc-d1"></span></div></div>
     <button id="ofc-mus" type="button" style="min-height:44px;border-radius:24px;border:2px solid #14202b;background:#fff;padding:0 16px;font:700 13px 'DM Sans',system-ui,sans-serif;color:#14202b;cursor:pointer">${T('🎵 Nhạc: Tắt')}</button>
@@ -8473,6 +8474,7 @@ Kane:{sk:'#f1c9a3',hs:'neat',hc:'#2b2118',bld:'normal',top:'#6f8fae',tp:'tee'}
     const reset=()=>{ st.tk=0; st.trips={}; st.snap=true; setTimeout(applyOffice,0); };
     $('ofc-btn').addEventListener('click',()=>{ if(st.journey){ st.journey=false; st.idx=days.length-1; } else { st.journey=true; st.idx=0; } reset(); paint(); });
     $('ofc-cal').addEventListener('click',openCal);
+    $('ofc-grp').addEventListener('click',openGrp);
     $('ofc-rng').addEventListener('input',e=>{ st.idx=parseInt(e.target.value,10); reset(); st.journey=false; paint(); });
     let mbx=$('ofc-musbox'); if(!mbx){ mbx=document.createElement('div'); mbx.id='ofc-musbox'; mbx.style.cssText='position:absolute;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none'; document.body.appendChild(mbx); }
     let musOn=!!mbx.innerHTML; if(musOn){ const mb0=$('ofc-mus'); mb0.textContent=(mbx.style.position==='fixed')?T('🎵 Chạm ▶ trong khung video'):T('🎵 Nhạc: Bật'); }
@@ -8784,7 +8786,7 @@ Kane:{sk:'#f1c9a3',hs:'neat',hc:'#2b2118',bld:'normal',top:'#6f8fae',tp:'tee'}
   }
 
   // ── Cây thông có đèn nháy + thiệp: bấm để đọc, nền mờ ──
-  (function(){ try{ const st0=document.createElement('style'); st0.textContent='@keyframes ofctwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}@keyframes ofcsway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}#ofc-xtop{cursor:pointer}.ofc-xhat{display:none;position:absolute;left:0;top:-14px;width:44px;height:40px;pointer-events:none;z-index:6}#ofc-scene.ofc-xm .ofc-xhat{display:block}'; document.head.appendChild(st0); }catch(e){} })();
+  (function(){ try{ const st0=document.createElement('style'); st0.textContent='@keyframes ofctwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}@keyframes ofcsway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}#ofc-xtop{cursor:pointer}@keyframes ofcxbounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}60%{transform:translateY(-3px)}}@keyframes ofcxring{0%,100%{box-shadow:0 0 14px 4px rgba(255,214,102,.35);opacity:.7}50%{box-shadow:0 0 34px 14px rgba(255,214,102,.75);opacity:1}}#ofc-xtop:hover .ofc-xpill{background:#c0392b;color:#fff}.ofc-xhat{display:none;position:absolute;left:0;top:-14px;width:44px;height:40px;pointer-events:none;z-index:6}#ofc-scene.ofc-xm .ofc-xhat{display:block}'; document.head.appendChild(st0); }catch(e){} })();
   const XCARD_DEF=[
     {who:'KTA TeamVN',vi:'Chúc cả team một mùa Giáng sinh ấm áp, bình an và thật nhiều niềm vui bên gia đình nhé!',en:'Wishing the whole team a warm, peaceful and joyful Christmas with your families!'},
     {who:'Leader',vi:'Cảm ơn mọi người đã cùng nhau cố gắng cả năm qua. Nghỉ ngơi thật tốt, năm sau mình lại tiến lên!',en:'Thank you all for a great year of hard work. Rest well and see you next year!'},
@@ -8828,7 +8830,7 @@ Kane:{sk:'#f1c9a3',hs:'neat',hc:'#2b2118',bld:'normal',top:'#6f8fae',tp:'tee'}
   function renderXtree(on){
     const sc=$('ofc-scene'); if(!sc) return; let c=$('ofc-xtop');
     if(!on){ if(c) c.remove(); return; }
-    if(c) return;
+    if(c){ const bd=c.querySelector('#ofc-xbadge'); if(bd) bd.textContent=xCards().length; return; }
     c=document.createElement('div'); c.id='ofc-xtop'; c.title=L_('Bấm để đọc thiệp','Click to read the cards');
     c.style.cssText='position:absolute;left:725px;top:122px;width:168px;height:212px;z-index:61';
     const COL=['#ff4d4f','#ffd666','#69c0ff','#95de64','#ff85c0'];
@@ -8836,8 +8838,13 @@ Kane:{sk:'#f1c9a3',hs:'neat',hc:'#2b2118',bld:'normal',top:'#6f8fae',tp:'tee'}
     let h=''; LP.forEach(function(q,k){ const col=COL[k%COL.length]; h+='<i style="position:absolute;left:'+(q[0]-4)+'px;top:'+(q[1]-4)+'px;width:8px;height:8px;border-radius:50%;background:'+col+';box-shadow:0 0 7px 2px '+col+';animation:ofctwinkle '+(1.1+(k%4)*.35)+'s ease-in-out '+(-(k%6)*.3)+'s infinite"></i>'; });
     [[18,58,-8,'#e5484d'],[58,62,7,'#fff'],[28,90,5,'#f5c542'],[52,96,-6,'#6aa9e0']].forEach(function(q,k){
       h+='<div data-card="'+k+'" style="position:absolute;left:'+(q[0]*SX)+'px;top:'+(q[1]*SY)+'px;width:16px;height:21px;border:1.6px solid #14202b;border-radius:2px;background:'+q[3]+';transform-origin:50% 0;transform:rotate('+q[2]+'deg);animation:ofcsway '+(2.6+k*.4)+'s ease-in-out '+(-k*.5)+'s infinite;box-sizing:border-box"><div style="position:absolute;left:5px;top:-1px;width:2px;height:15px;background:'+(q[3]==='#fff'?'#e5484d':'#fff')+';opacity:.85"></div><div style="position:absolute;left:1px;top:6px;width:9px;height:2px;background:'+(q[3]==='#fff'?'#e5484d':'#fff')+';opacity:.85"></div></div>'; });
+    h='<div style="position:absolute;left:34px;top:30px;width:100px;height:150px;border-radius:50%;pointer-events:none;animation:ofcxring 2.2s ease-in-out infinite"></div>'+h
+      +'<div style="position:absolute;left:0;right:0;top:-34px;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:ofcxbounce 1.8s ease-in-out infinite"><div style="position:relative;font-size:26px;line-height:26px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))">💌<span id="ofc-xbadge" style="position:absolute;right:-9px;top:-6px;min-width:15px;height:15px;border-radius:8px;background:#e5484d;color:#fff;font:700 10px/15px DM Sans,system-ui,sans-serif;text-align:center;padding:0 3px;border:1.5px solid #fff;box-sizing:border-box;height:17px;line-height:14px">'+xCards().length+'</span></div><div class="ofc-xpill" style="margin-top:1px;background:#fff;color:#c0392b;border:1.5px solid #14202b;border-radius:10px;font:700 10px/14px DM Sans,system-ui,sans-serif;padding:0 7px;white-space:nowrap">'+L_('Bấm đọc thiệp','Read the cards')+'</div></div>';
     c.innerHTML=h;
-    c.addEventListener('click',function(e){ e.stopPropagation(); const cd=e.target.closest('[data-card]'); openXCard(cd?+cd.getAttribute('data-card'):0); });
+    c.addEventListener('click',function(e){ e.stopPropagation(); const cd=e.target.closest('[data-card]'); const k0=cd?+cd.getAttribute('data-card'):0;
+      let walk=false; try{ walk=!isGuestRole()&&meIdx()>=0&&!!st.canMe&&st.idx===days.length-1&&!(st.trips[meIdx()]&&st.trips[meIdx()].kind==='uxcard')&&Date.now()-(window._ofcLastAct||0)>=5000; }catch(x){ walk=false; }
+      if(walk){ try{ userGo('poi:xtree'); return; }catch(x){} }
+      openXCard(k0); });
     sc.appendChild(c);
   }
   function renderDecor(){
@@ -8937,6 +8944,34 @@ ${hl(3,20,.78,245,D)}${hl(27,20,.78,115,M)}${hl(7,12,.85,215,M)}${hl(23,12,.85,1
       else if(ty==='decor'||ty==='trangtri'||ty==='trang trí'){ const tx0=String(r[3]||''), dt=DECOR.find(function(t){ return t.k===tx0.toLowerCase().trim()||t.re.test(tx0); }); add(d,'🎀 '+(dt?L_(dt.vn,dt.en):T(tx0))); }
       else if(ty==='guest'||ty==='khách'||ty==='khach'){ add(d,'👔 '+L_('Khách KTA về thăm','KTA guests visit')); } });
     return map;
+  }
+
+  // ── Bảng tình hình nhóm Liam (từ Tracker tuần) ──
+  function openGrp(){
+    const old=document.getElementById('ofc-grpov'); if(old){ old.remove(); return; }
+    const iso=days.length?effIso(days[st.idx]||days[days.length-1]):localIso(), T0=trkFor(iso);
+    const GL=['Liam','Daniel','Wilder','Andrew','William','Mei'];
+    const esc=function(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
+    const KN={'FULL TIME':L_('Full time','Full time'),'PART TIME':L_('Part time','Part time'),'ON CALL':L_('On call','On call'),'NONE':L_('Không','None')};
+    const ov=document.createElement('div'); ov.id='ofc-grpov';
+    ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:rgba(20,32,43,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:12px;font-family:"DM Sans",system-ui,sans-serif';
+    let h='<div style="background:#1c2b3a;color:#e8eef5;border-radius:16px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:16px 14px;box-shadow:0 14px 44px rgba(0,0,0,.45)">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px"><div style="font:700 18px DM Sans,system-ui,sans-serif">📋 '+L_('Tình hình nhóm Liam','Liam team status')+'</div><button data-x="1" style="border:0;background:#33465a;color:#fff;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button></div>';
+    if(!T0){ h+='<div style="padding:18px 4px;color:#b8c4d0">'+L_('Chưa có dữ liệu Tracker.','No Tracker data yet.')+'</div></div>'; }
+    else{
+      const wk=T0.week; h+='<div style="font-size:12px;color:#9fb0c1;margin-bottom:10px">'+L_('Tracker tuần ','Tracker week ')+wk.slice(8,10)+'/'+wk.slice(5,7)+' · '+L_('Tải = Full 1 · Part 0.5 · On call 0.2','Load = Full 1 · Part 0.5 · On call 0.2')+'</div>'
+        +'<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px;min-width:560px"><thead><tr style="text-align:left;color:#9fb0c1;font-size:11px;letter-spacing:.06em;text-transform:uppercase"><th style="padding:6px 8px">'+L_('Người','Person')+'</th><th style="padding:6px 8px">'+L_('Dự án','Project')+'</th><th style="padding:6px 8px">'+L_('Giai đoạn','Phase')+'</th><th style="padding:6px 8px">'+L_('Mức làm việc','Workload')+'</th><th style="padding:6px 8px">'+L_('Ghi chú','Notes')+'</th></tr></thead><tbody>';
+      GL.forEach(function(nm){ const L=(T0.by[nm]||[]).slice(), tot=L.reduce(function(a,x){ return a+(x.f||0); },0);
+        L.sort(function(a,b){ return (b.f||0)-(a.f||0); });
+        const pc='<td rowspan="'+Math.max(L.length,1)+'" style="padding:8px;vertical-align:top;border-top:1px solid #33465a;white-space:nowrap"><div style="font-weight:700">'+esc(nm)+'</div><div style="margin-top:3px;font-size:12px;color:'+(tot>1.5?'#ffb4a8':'#9fd3a5')+'">'+L_('Tải ','Load ')+tot.toFixed(1)+'</div></td>';
+        if(!L.length){ h+='<tr>'+pc+'<td colspan="4" style="padding:8px;border-top:1px solid #33465a;color:#9fb0c1">'+L_('Chưa có dự án trong Tracker','No project in the Tracker')+'</td></tr>'; return; }
+        L.forEach(function(x,i){ const hold=x.hold?' <span style="font-size:11px;color:#f5c542">(on hold)</span>':'';
+          h+='<tr>'+(i?'':pc)+'<td style="padding:8px;border-top:1px solid '+(i?'#2a3b4c':'#33465a')+'">'+esc(x.name)+hold+'</td><td style="padding:8px;border-top:1px solid '+(i?'#2a3b4c':'#33465a')+';color:#c5d1dc">'+esc(x.ph)+'</td><td style="padding:8px;border-top:1px solid '+(i?'#2a3b4c':'#33465a')+';white-space:nowrap">'+(x.urgent?'🔥 ':'')+esc(KN[x.k]||x.k||'—')+'</td><td style="padding:8px;border-top:1px solid '+(i?'#2a3b4c':'#33465a')+';color:#c5d1dc">'+esc(x.note)+'</td></tr>'; }); });
+      h+='</tbody></table></div></div>';
+    }
+    ov.innerHTML=h;
+    ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('[data-x]')) ov.remove(); });
+    document.body.appendChild(ov);
   }
   function openCal(){
     const old=document.getElementById('ofc-calov'); if(old){ old.remove(); return; }
@@ -9135,6 +9170,7 @@ ${hl(3,20,.78,245,D)}${hl(27,20,.78,115,M)}${hl(7,12,.85,215,M)}${hl(23,12,.85,1
     {id:'trash',r:[0,628,150,148],tip:['Pantry: đi đổ rác','Pantry: take out the trash'],mk:()=>({k:'utrash',dest:corLoc(114,668),stay:3,say:L_('Đi đổ rác','Taking out the trash')})},
     {id:'wc',r:[945,640,130,130],tip:['Toilet: đi vệ sinh','Restroom'],mk:()=>{ const d=corLoc(975,662); d.hide=true; return {k:'uwc',dest:d,stay:4,say:L_('Đi vệ sinh','Restroom break')}; }},
     {id:'sofa',r:[884,555,124,52],tip:['Sofa: nằm nghỉ','Sofa: take a rest'],mk:()=>({k:'ulie',dest:{key:'usofa',x:954,y:586,seat:true,lie:true,rot:90,wx:954,br:[{x:779,y:586},{x:779,y:AY}]},stay:12,say:''})},
+    {id:'xtree',r:[0,0,0,0],tip:['Cây thông: đọc thiệp','Tree: read the cards'],mk:()=>({k:'uxcard',dest:nookLoc(796,346),stay:6,say:L_('Ra xem thiệp ở cây thông','Off to read the Christmas cards')})},
     {id:'fish',r:[738,52,104,80],tip:['Bể cá: ngắm cá','Aquarium: watch the fish'],mk:()=>({k:'ufish',dest:nookLoc(790,142),stay:6,say:L_('Ngắm cá một chút','Watching the fish')})},
     {id:'water',r:[630,418,100,34],tip:['Bình nước: lấy nước uống','Water: get a drink'],mk:()=>({k:'uwater',dest:nookLoc(718,436),stay:3,say:L_('Lấy nước uống','Getting water')})},
     {id:'fridge',r:[630,454,100,40],tip:['Tủ lạnh: lấy đồ ăn','Fridge: grab a snack'],mk:()=>({k:'ufridge',dest:nookLoc(748,474),stay:3,say:L_('Lấy đồ trong tủ lạnh','Grabbing a snack')})},
