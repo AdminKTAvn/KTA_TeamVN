@@ -8795,7 +8795,7 @@ Kane:{sk:'#f1c9a3',hs:'neat',hc:'#2b2118',bld:'normal',top:'#6f8fae',tp:'tee'}
     (Array.isArray(rows)?rows:[]).forEach(function(r){ if(!r||String(r[0]||'').trim().toLowerCase()!=='card') return;
       const vi=String(r[3]||'').trim(); if(!vi) return; if(dayMatch(r[6],iso)===false) return;
       out.push({who:String(r[1]||'').trim(),vi:vi,en:String(r[7]||'').trim()}); });
-    return out.length?out:XCARD_DEF;
+    return XCARD_DEF.concat(out);
   }
   function openXCard(i0){
     const old=document.getElementById('ofc-xcardov'); if(old) old.remove();
