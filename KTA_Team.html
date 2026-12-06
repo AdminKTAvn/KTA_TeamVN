@@ -6384,7 +6384,7 @@ async function syncToSheets(type){
 async function sendFeedback(personName, message){
   if(!sheetsConnected || !message.trim()) return false;
   try{
-    const res = await sheetsRequest(null, { action:'feedback', name: personName, message, ts: Date.now() });
+    const res = await sheetsRequest(null, { action:'feedback', password:(getRolePw()||getAdminPw()||getLeaderPw()||getUserPw()||getGuestPw()||''), name: personName, message, ts: Date.now() });
     return res.ok;
   } catch(e){ return false; }
 }
