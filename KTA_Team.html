@@ -3388,6 +3388,7 @@ if(typeof populatePersonDropdownFromMembers === 'function'){
           <div style="display:flex;justify-content:flex-end;margin-top:8px">
             <button onclick="userSendFeedback()" style="padding:8px 20px;border-radius:8px;border:none;background:#185FA5;color:#fff;cursor:pointer;font-size:13px;font-weight:500">Gửi góp ý →</button>
           </div>
+          <div id="user-feedback-as" style="font-size:12px;color:var(--color-text-tertiary);margin-top:6px;text-align:right"></div>
           <div id="user-feedback-toast" style="display:none;font-size:12px;color:#3B6D11;margin-top:6px;text-align:right">✓ Đã gửi góp ý!</div>
           <div id="user-feedback-list" style="margin-top:14px"></div>
         </div>
@@ -6885,10 +6886,23 @@ function userPortalSearch(){
 }
 
 
-// ── Góp ý của tôi + phản hồi từ leader (đọc từ tab Feedback, cột D "Phản hồi") ──
+// ── Góp ý của tôi + phản hồi từ leader
+// Tên người góp ý = nhân vật đã đăng nhập (chọn tên + PIN), không phải ô tìm kiếm
+function fbIdentity(){
+  let me=''; try{ me=(window.KTA_ME||localStorage.getItem('kta_me')||'').trim(); }catch(e){}
+  if(me){
+    const k=normStr(me);
+    const list=(typeof members!=='undefined'&&Array.isArray(members))?members:[];
+    const hit=list.find(m=>m&&m.name&&normStr(String(m.name).split(/\s+/)[0])===k) || list.find(m=>m&&m.name&&normStr(m.name)===k);
+    return {name:hit?String(hit.name).trim():me, locked:true};
+  }
+  return {name:(document.getElementById('user-search-name')?.value||'').trim(), locked:false};
+}
+// ── (đọc từ tab Feedback, cột D "Phản hồi") ──
 async function loadMyFeedback(){
   const box=document.getElementById('user-feedback-list'), bell=document.getElementById('user-feedback-bell'); if(!box) return;
-  const name=(document.getElementById('user-search-name')?.value||'').trim();
+  try{ const as=document.getElementById('user-feedback-as'); const id=fbIdentity(); if(as) as.textContent=id.name?('Gửi với tên: '+id.name):''; }catch(e){}
+  const name=fbIdentity().name;
   if(!name||!sheetsConnected){ box.innerHTML=''; if(bell) bell.style.display='none'; return; }
   let items=[];
   try{ const res=await sheetsRequest(null,{action:'myFeedback',password:(getRolePw()||getAdminPw()||getLeaderPw()||getUserPw()||getGuestPw()||''),name:name}); if(res&&res.ok&&Array.isArray(res.items)) items=res.items; else { box.innerHTML=''; return; } }catch(e){ box.innerHTML=''; return; }
@@ -6905,7 +6919,7 @@ async function loadMyFeedback(){
 (function(){ const _ups=userPortalSearch; userPortalSearch=function(){ const r=_ups.apply(this,arguments); try{ loadMyFeedback(); }catch(e){} return r; }; })();
 
 async function userSendFeedback(){
-  const name = (document.getElementById('user-search-name').value||'').trim();
+  const name = fbIdentity().name;
   const msg  = (document.getElementById('user-feedback-text').value||'').trim();
   if(!msg){ alert('Vui lòng nhập nội dung góp ý.'); return; }
   if(!sheetsConnected){ alert('Chưa kết nối Sheets.'); return; }
@@ -8467,7 +8481,6 @@ Kane:{sk:'#f1c9a3',hs:'neat',hc:'#2b2118',bld:'normal',top:'#6f8fae',tp:'tee'}
   <h2 style="margin:6px 0 8px;font-family:Georgia,serif;font-size:34px;line-height:1.1;color:#14202b">${T('Văn phòng KTA')}</h2>
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:12px">
     <button id="ofc-btn" class="ofc-btn"></button>
-     <button id="ofc-grp" type="button" style="min-height:44px;border-radius:24px;border:2px solid #14202b;background:#fff;padding:0 16px;font:700 13px 'DM Sans',system-ui,sans-serif;color:#14202b;cursor:pointer">${T('📋 Nhóm Liam')}</button>
     <button id="ofc-cal" type="button" style="min-height:44px;border-radius:24px;border:2px solid #14202b;background:#fff;padding:0 16px;font:700 13px 'DM Sans',system-ui,sans-serif;color:#14202b;cursor:pointer">${T('📅 Chọn ngày')}</button>
     <div style="flex:1 1 260px;min-width:0"><input id="ofc-rng" type="range" min="0" max="0" value="0" style="width:100%;margin:0;accent-color:#14202b"><div id="ofc-stars" style="position:relative;height:0;margin:0 0 2px"></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#3a4754"><span id="ofc-d0"></span><span id="ofc-d1"></span></div></div>
     <button id="ofc-mus" type="button" style="min-height:44px;border-radius:24px;border:2px solid #14202b;background:#fff;padding:0 16px;font:700 13px 'DM Sans',system-ui,sans-serif;color:#14202b;cursor:pointer">${T('🎵 Nhạc: Tắt')}</button>
@@ -8495,7 +8508,6 @@ Kane:{sk:'#f1c9a3',hs:'neat',hc:'#2b2118',bld:'normal',top:'#6f8fae',tp:'tee'}
     const reset=()=>{ st.tk=0; st.trips={}; st.snap=true; setTimeout(applyOffice,0); };
     $('ofc-btn').addEventListener('click',()=>{ if(st.journey){ st.journey=false; st.idx=days.length-1; } else { st.journey=true; st.idx=0; } reset(); paint(); });
     $('ofc-cal').addEventListener('click',openCal);
-    $('ofc-grp').addEventListener('click',openGrp);
     $('ofc-rng').addEventListener('input',e=>{ st.idx=parseInt(e.target.value,10); reset(); st.journey=false; paint(); });
     let mbx=$('ofc-musbox'); if(!mbx){ mbx=document.createElement('div'); mbx.id='ofc-musbox'; mbx.style.cssText='position:absolute;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none'; document.body.appendChild(mbx); }
     let musOn=!!mbx.innerHTML; if(musOn){ const mb0=$('ofc-mus'); mb0.textContent=(mbx.style.position==='fixed')?T('🎵 Chạm ▶ trong khung video'):T('🎵 Nhạc: Bật'); }
